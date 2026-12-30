@@ -1,0 +1,23 @@
+name: Compiler le mod
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decompresser la derniere archive
+        run: unzip -q "$(ls AstraTiers-*.zip | sort -V | tail -1)" -d mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.7.1
+      - run: gradle build --continue
+        working-directory: mod
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: AstraTiers-jars
+          path: mod/versions/*/build/libs/*.jar
